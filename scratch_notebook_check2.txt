@@ -1,0 +1,52 @@
+import re
+import string
+from nltk.corpus import stopwords
+from nltk.stem import WordNetLemmatizer
+
+wl = WordNetLemmatizer()
+
+non_removable_words = [
+    "no", "not", "nor", "without","don't", "doesn't", "didn't", "isn't", "aren't",
+    "wasn't", "weren't", "haven't", "hasn't", "hadn't",
+    "before", "after", "during", "now", "again", "once",
+    "if", "when", "while","more", "most", "few", "very", "only",
+    "might", "could", "should"
+]
+
+stop = set(stopwords.words("english"))
+final_stop_word = [w for w in stop if w not in non_removable_words]
+
+
+def clean_symptom(text: str) -> str:
+    
+    # 1. Lowercase
+    text = text.lower()
+
+    # 2. Normalize apostrophes & dashes
+    text = text.replace('\u2019', "'").replace('\u2018', "'")
+    text = text.replace('\u2013', ' ').replace('\u2014', ' ')
+
+    # 3. Remove punctuation
+    text = text.translate(str.maketrans('', '', string.punctuation))
+
+    # 4. Remove parentheses but keep content
+    text = re.sub(r'\(([^)]*)\)', r'\1', text)
+
+    # 5. Remove extra spaces
+    text = ' '.join(text.split())
+
+    # 6. Tokenize
+    words = text.split()
+
+    # 7. Remove stopwords + Lemmatization
+    words = [
+        wl.lemmatize(w)
+        for w in words
+        if w not in final_stop_word
+    ]
+
+    # 8. Join back
+    return " ".join(words)
+
+
+print('clean_symptom() function defined ✅')

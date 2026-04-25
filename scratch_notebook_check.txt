@@ -1,0 +1,67 @@
+test_cases = [
+    "I've been having burping, sour taste in mouth and bloating",
+    "I keep feeling itchy rash, blisters and high temperature",
+    "My joints hurt so much, they're swollen and very stiff",
+    "I feel extreme thirst, frequent urination and blurry vision",
+    "I have chest pain, shortness of breath and dizziness",
+    "I keep sneezing, have a runny nose and sore throat",
+]
+
+for query in test_cases:
+    preds = predict_disease(query, model_name='Logistic Regression', top_k=5)
+    print(f'\nINPUT : {query}')
+    print('  TOP 5 PREDICTIONS:')
+    for rank, (disease, prob) in enumerate(preds, 1):
+        bar = '█' * int(prob / 5)
+        print(f'  {rank}. {disease:<40} {prob:6.2f}%  {bar}')
+===
+# ✏️ Change this text to test any symptom description
+MY_SYMPTOMS = "I have chest pain and left hand is paining"
+
+# Choose model: 'Logistic Regression', 'MLP Neural Network',
+#               'Autoencoder + LR', 'Random Forest', 'Multinomial Naive Bayes'
+CHOSEN_MODEL = 'Logistic Regression'
+
+predictions = predict_disease(MY_SYMPTOMS, model_name=CHOSEN_MODEL, top_k=5)
+print(f'Symptom : {MY_SYMPTOMS}')
+print(f'Model   : {CHOSEN_MODEL}')
+print()
+for rank, (disease, prob) in enumerate(predictions, 1):
+    print(f'  {rank}. {disease:<40} {prob:.2f}%')
+===
+artifacts = {
+    'tfidf'      : tfidf,
+    'svd_enc'    : svd_enc,
+    'le'         : le,
+    'models': {
+        'logistic'  : lr_model,
+        'mlp'       : mlp_model,
+        'autoenc_lr': ae_clf,
+        'rf'        : rf_model,
+        'nb'        : nb_model,
+    },
+    'results'    : {k: {kk: vv for kk, vv in v.items() if kk != 'y_pred'}
+                    for k, v in results.items()},
+}
+
+with open('disease_pipeline.pkl', 'wb') as f:
+    pickle.dump(artifacts, f)
+
+print('✅  Saved disease_pipeline.pkl')
+print('    Contains: tfidf vectoriser, SVD encoder, label encoder, all 5 models')
+===
+# ── How to reload and reuse the saved pipeline ───────────────
+with open('disease_pipeline.pkl', 'rb') as f:
+    loaded = pickle.load(f)
+
+tfidf_loaded   = loaded['tfidf']
+svd_enc_loaded = loaded['svd_enc']
+le_loaded      = loaded['le']
+lr_loaded      = loaded['models']['logistic']
+
+# Quick sanity-check prediction
+test_vec  = tfidf_loaded.transform([clean_symptom("I have itchy rash and high fever")])
+pred_idx  = lr_loaded.predict(test_vec)[0]
+pred_name = le_loaded.classes_[pred_idx]
+print(f'Reload check — predicted disease: {pred_name}')
+print('Pipeline loaded and verified ✅')
