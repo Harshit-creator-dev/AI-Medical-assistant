@@ -22,10 +22,10 @@ implementation_plan.md
 *.njsproj
 *.sln
 *.sw?
-*.h5
-*.pkl
+models/*.h5
+models/*.pkl
 __pycache__/
 *.pyc
 venv/
 .env
-data/
+models/dataset/
